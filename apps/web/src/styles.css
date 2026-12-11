@@ -1,0 +1,430 @@
+/*
+ * Estilos inspirados en la web pública de Hornetsecurity (hornetsecurity.com/es, revisada el 10/12/2026):
+ * fondo azul noche, acento azul "azure", verde Hornet para destacar, tipografía Bai Jamjuree,
+ * títulos en mayúsculas y botones con esquinas de 5px.
+ *
+ * Ajuste propio por accesibilidad (sdd/rules/frontend/01-requisitos-frontend.md): en su web los botones
+ * azules llevan texto blanco (contraste 3:1, insuficiente para texto normal). Aquí el texto de los
+ * botones de color es azul oscuro (contraste 6:1).
+ *
+ * Mobile first: primero móvil; a partir de 768px se ajusta para escritorio.
+ */
+:root {
+  /* Colores tomados de su web (variables --wp--preset--color--* y estilos calculados) */
+  --color-bg: #092231; /* midnight-blue: fondo de página */
+  --color-bg-deep: #091621; /* fondo del pie y de la navegación */
+  --color-bar: #003952; /* barra superior */
+  --color-surface: #082c3e; /* blue-whale: secciones */
+  --color-card: #094462; /* regal-blue: cajas y tarjetas */
+  --color-primary: #009fe3; /* azure-blue: botones y enlaces */
+  --color-primary-hover: #00a1e6;
+  --color-accent: #cadd37; /* hornet-green: destacados */
+  --color-warning: #fbba10; /* light-orange: botón secundario */
+  --color-text: #ffffff;
+  --color-text-on-accent: #091621;
+  --color-muted: #abb8c3; /* cyan-bluish-gray */
+  --color-error: #f78da7; /* pale-pink de su paleta: legible sobre fondo oscuro */
+  --color-ok: var(--color-accent);
+
+  --gradient-card: linear-gradient(0deg, #082d3f 0%, #094462 100%);
+  --shadow-card: 0 0 3px rgb(0 0 0 / 11%), 0 4px 12px rgb(0 0 0 / 13%);
+
+  --radius-button: 5px;
+  --radius-box: 4px;
+  --radius-card: 10px;
+
+  --nav-height: 64px;
+
+  font-family:
+    'Bai Jamjuree',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+/* ---------- Estructura ---------- */
+
+.layout {
+  /* La app ocupa exactamente la pantalla: cabecera arriba, navegación abajo y el contenido en medio
+     con su propio scroll. Así el mapa puede ocupar todo el alto disponible. */
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.layout__header {
+  z-index: 10;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--color-bar);
+  border-bottom: 1px solid var(--color-card);
+}
+
+.layout__brand {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.layout__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.layout__email {
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout__main {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* Navegación inferior en móvil, con objetivos táctiles de al menos 48px. */
+.layout__nav {
+  z-index: 10;
+  display: flex;
+  flex: none;
+  height: var(--nav-height);
+  background: var(--color-bg-deep);
+  border-top: 1px solid var(--color-card);
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  color: var(--color-text);
+}
+
+.nav-link--active {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Indicador de la sección activa */
+.nav-link--active::before {
+  position: absolute;
+  top: 0;
+  right: 20%;
+  left: 20%;
+  height: 3px;
+  content: '';
+  background: var(--color-primary);
+  border-radius: 0 0 3px 3px;
+}
+
+.nav-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+/* ---------- Contenido ---------- */
+
+.page h1 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.state {
+  padding: 10px 14px;
+  background: var(--color-card);
+  border: 1px solid var(--color-card);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-card);
+}
+
+.state--ok {
+  color: var(--color-ok);
+  border-color: var(--color-ok);
+}
+
+.state--error {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.state--loading,
+.state--empty {
+  color: var(--color-muted);
+}
+
+/* ---------- Mapa (spec 004) ---------- */
+
+/* La página del mapa ocupa todo el alto del contenido y el mapa se estira para llenarlo. */
+.page--map {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.page--map h1 {
+  margin-bottom: 0;
+}
+
+.spain-map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 320px;
+}
+
+.spain-map__toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.spain-map__toolbar .button--ghost {
+  min-height: 44px;
+}
+
+.spain-map__canvas {
+  flex: 1;
+  min-height: 280px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Atribución de OpenStreetMap legible sobre el mapa claro */
+.spain-map__canvas .leaflet-control-attribution {
+  font-family: inherit;
+  font-size: 0.75rem;
+}
+
+.spain-map__canvas .leaflet-control-attribution a {
+  color: #003952;
+}
+
+.map-error {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 280px;
+  text-align: center;
+}
+
+/* ---------- Botones ---------- */
+
+.button {
+  min-height: 48px;
+  padding: 10px 25px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-on-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-button);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Botón con borde, como el "Partner Portal" de su cabecera */
+.button--ghost {
+  min-height: 36px;
+  padding: 0 12px;
+  font-weight: 400;
+  color: var(--color-text);
+  text-transform: none;
+  background: transparent;
+  border: 2px solid var(--color-primary);
+}
+
+.button--ghost:hover:not(:disabled) {
+  background: rgb(0 159 227 / 15%);
+}
+
+/* Botón secundario amarillo, como sus llamadas a la acción destacadas */
+.button--warning {
+  background: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.button--warning:hover:not(:disabled) {
+  background: #fbbb09;
+}
+
+/* ---------- Login ---------- */
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: linear-gradient(to bottom, #013952, #092231);
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px;
+  background: var(--gradient-card);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.login__form h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.login__subtitle {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+}
+
+.login__form label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.login__form input {
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-card);
+  border-radius: var(--radius-button);
+}
+
+.login__form input:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 0;
+}
+
+.login__form .button {
+  margin-top: 12px;
+}
+
+/* ---------- Escritorio ---------- */
+
+@media (min-width: 768px) {
+  .layout {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 220px 1fr;
+  }
+
+  .layout__header {
+    grid-column: 1 / -1;
+    padding: 12px 24px;
+  }
+
+  .layout__main {
+    grid-row: 2;
+    grid-column: 2;
+    padding: 24px;
+  }
+
+  .layout__nav {
+    grid-row: 2;
+    grid-column: 1;
+    flex-direction: column;
+    height: auto;
+    padding-top: 12px;
+    border-top: none;
+    border-right: 1px solid var(--color-card);
+  }
+
+  .nav-link {
+    flex: none;
+    justify-content: flex-start;
+    padding: 0 20px;
+  }
+
+  .nav-link--active::before {
+    top: 20%;
+    right: auto;
+    bottom: 20%;
+    left: 0;
+    width: 3px;
+    height: auto;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .page h1 {
+    font-size: 1.8rem;
+  }
+}

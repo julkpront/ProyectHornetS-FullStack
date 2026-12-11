@@ -1,0 +1,25 @@
+# Análisis estático de seguridad de GitHub (gratis en repositorios públicos).
+# Si el repo es privado y no tiene GitHub Advanced Security, borrad este archivo
+# y acordad con Ciberseguridad otra herramienta (por ejemplo Semgrep).
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3

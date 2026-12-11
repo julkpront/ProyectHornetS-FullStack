@@ -1,0 +1,9 @@
+# Comprueba que el mensaje sigue Conventional Commits: tipo(ámbito opcional): descripción
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+pattern='^(feat|fix|docs|style|refactor|test|chore|ci|build|perf|revert)(\([a-z0-9-]+\))?!?: .{3,}'
+if ! echo "$first_line" | grep -Eq "$pattern"; then
+  echo "Mensaje de commit no válido: \"$first_line\""
+  echo "Formato: tipo(ámbito): descripción en español. Ejemplo: feat(api): añadir ruta de salud"
+  exit 1
+fi

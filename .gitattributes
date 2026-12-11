@@ -1,0 +1,9 @@
+# Finales de línea LF en todo el repositorio, en cualquier sistema operativo.
+* text=auto eol=lf
+
+# Archivos binarios: Git no debe tocarlos.
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
