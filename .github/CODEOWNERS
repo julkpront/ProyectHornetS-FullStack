@@ -1,4 +1,2 @@
-# Toda PR necesita la aprobación de Ciberseguridad.
-# SUSTITUID la línea de abajo por los usuarios de GitHub de Ciberseguridad
-# (o por un equipo de la organización con el formato org/nombre-equipo).
-* @usuario-ciber-1 @usuario-ciber-2
+# Toda PR necesita la aprobación de al menos una persona de Ciberseguridad.
+* @98gtmanu @alvaro-benito @luislovdr @joniturburyzen @NokName @TraceSpecterX
