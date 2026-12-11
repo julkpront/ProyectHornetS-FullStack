@@ -1,0 +1,11 @@
+# Antes de cada commit: lint + formato de los archivos cambiados y búsqueda de secretos.
+npx lint-staged
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner || {
+    echo "gitleaks ha encontrado un posible secreto. Commit cancelado. Avisa a Ciberseguridad si ya se subió."
+    exit 1
+  }
+else
+  echo "Aviso: gitleaks no está instalado en este equipo. Instálalo (ver docs/GUIA-DIA-1.md). El CI lo comprobará igualmente."
+fi
