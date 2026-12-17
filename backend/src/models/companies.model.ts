@@ -125,35 +125,24 @@ export async function findCompaniesByDomains(
   }
 }
 
-// Mapa de calor: cuántas empresas cumplen los filtros en cada zona.
-// ROUND(lat * 2) / 2 agrupa las coordenadas en casillas de medio grado.
-export interface Zone {
-  lat: number;
-  lon: number;
-  total: number;
-}
-
-export async function countByZone(filters: CompanyFilters = {}): Promise<Zone[]> {
+// Mapa de calor: coordenadas de las empresas que cumplen los filtros.
+// Se agrupan en hexágonos en el controlador (utils/hexGrid.ts).
+export async function findCompanyPoints(filters: CompanyFilters = {}): Promise<Array<{ lat: number; lon: number }>> {
   try {
-    // ROUND devuelve NUMERIC, que pg entrega como texto: ::float lo deja en número
-    const result = await dsPool.query<Zone>(
-      `SELECT (ROUND(lat::numeric * 2) / 2)::float AS lat,
-              (ROUND(lon::numeric * 2) / 2)::float AS lon,
-              COUNT(*)::int AS total
+    const result = await dsPool.query<{ lat: number; lon: number }>(
+      `SELECT lat, lon
        FROM empresas
        WHERE lat IS NOT NULL AND lon IS NOT NULL
          AND ($1::text IS NULL OR sector = $1)
          AND ($2::text IS NULL OR ccaa = $2)
          AND ($3::text IS NULL OR proveedor_correo = $3)
          AND ($4::text IS NULL OR proveedor_seguridad_detectado = $4)
-         AND ($5::boolean IS NULL OR sector_nis2 = $5)
-       GROUP BY 1, 2
-       ORDER BY total DESC`,
+         AND ($5::boolean IS NULL OR sector_nis2 = $5)`,
       [filters.sector ?? null, filters.ccaa ?? null, filters.mail ?? null, filters.protection ?? null, filters.nis2 ?? null],
     );
     return result.rows;
   } catch (error) {
-    console.error("Error en countByZone:", (error as Error).message);
+    console.error("Error en findCompanyPoints:", (error as Error).message);
     throw error;
   }
 }

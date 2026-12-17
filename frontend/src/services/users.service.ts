@@ -1,11 +1,15 @@
 import { request } from "./apiClient.ts";
 import type { Role, User } from "./auth.service.ts";
 
-// GET /api/users (solo admin) -> lista de usuarios
-export async function getUsers(): Promise<User[]> {
+// Usuario de la pantalla de administración: con cuántos leads activos tiene
+export interface AdminUser extends User {
+  activeLeads?: number;
+}
+
+// GET /api/users (solo admin) -> lista de usuarios y el máximo de leads activos
+export async function getUsers(): Promise<{ users: AdminUser[]; maxActiveLeads: number }> {
   try {
-    const data = await request<{ users: User[] }>("/api/users");
-    return data.users;
+    return await request<{ users: AdminUser[]; maxActiveLeads: number }>("/api/users");
   } catch (error) {
     console.error("Error en getUsers:", (error as Error).message);
     throw error;

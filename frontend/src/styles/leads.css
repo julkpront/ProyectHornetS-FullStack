@@ -1,0 +1,203 @@
+/* ---------- Pantalla 4: Leads ---------- */
+.leads h1 {
+  margin-bottom: 12px;
+}
+
+.leads__usage {
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.leads__warning {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.leads__warning--full {
+  color: var(--danger);
+}
+
+/* Barra: selector, búsqueda y filtros. En móvil, la búsqueda ocupa su propia línea. */
+.leads__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.leads__search {
+  flex: 1 1 100%;
+  order: 3;
+}
+
+.leads__search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-button);
+}
+
+.leads__filters-button {
+  margin-left: auto;
+}
+
+.leads__results--loading {
+  opacity: 0.6;
+}
+
+.leads__score {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.leads__owner {
+  font-size: 0.85rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+/* Desplegable de estado con el color del estado */
+.leads__status {
+  min-height: 36px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-button);
+}
+
+.leads__status--contactado {
+  border-color: var(--primary);
+}
+
+.leads__status--vendido {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.leads__status--descartado {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Móvil: tarjetas; la tabla se oculta */
+.leads__table-wrap {
+  display: none;
+}
+
+.leads__cards {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.leads__card {
+  padding: 12px 14px;
+}
+
+.leads__card-top,
+.leads__card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.leads__card-domain {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.leads__card-meta {
+  margin: 4px 0 10px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.leads__card-bottom strong {
+  margin-left: 4px;
+  font-size: 1.2rem;
+}
+
+.leads__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+}
+
+/* Escritorio: tabla; las tarjetas se ocultan */
+@media (min-width: 768px) {
+  .leads__search {
+    flex: 1 1 240px;
+    order: 0;
+    max-width: 360px;
+  }
+
+  .leads__cards {
+    display: none;
+  }
+
+  .leads__table-wrap {
+    display: block;
+    overflow-x: auto;
+    background: var(--card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .leads__table {
+    width: 100%;
+    font-size: 0.9rem;
+    border-collapse: collapse;
+  }
+
+  .leads__table th {
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    text-transform: uppercase;
+    background: var(--bar);
+  }
+
+  .leads__table td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--bar);
+  }
+
+  .leads__table .num {
+    text-align: right;
+  }
+
+  .leads__table tbody tr {
+    cursor: pointer;
+  }
+
+  .leads__table tbody tr:hover {
+    background: rgb(0 159 227 / 12%);
+  }
+
+  .leads__table a {
+    font-weight: 500;
+    color: var(--text);
+  }
+}

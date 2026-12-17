@@ -1,0 +1,149 @@
+/* ---------- Pantalla 2: Mapa ---------- */
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.map-head__tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.map-head__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.map-head__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.map-summary {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.spain-map__notice {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Fondo oscuro mientras no hay teselas (o si no cargan) */
+.spain-map__canvas {
+  background: var(--surface);
+}
+
+.map-zone {
+  display: grid;
+  gap: 8px;
+}
+
+.map-zone__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-zone__head h2,
+.map-zone p {
+  margin: 0;
+}
+
+.map-zone strong {
+  color: var(--accent);
+}
+
+.map-zone__leads {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.map-zone__leads li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-zone__leads a {
+  color: var(--text);
+}
+
+.map-zone__scan {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.map-legend__title {
+  width: 100%;
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.map-legend__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.map-legend__steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-legend__swatch {
+  width: 16px;
+  height: 14px;
+  /* Forma de hexágono para que la leyenda se parezca al mapa */
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.map-legend__dot {
+  width: 10px;
+  height: 10px;
+  background: var(--muted);
+  border: 1px solid var(--bg-deep);
+  border-radius: 50%;
+}
+
+.map-legend__dot--mine {
+  background: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .map-legend__title {
+    width: auto;
+  }
+
+  .map-zone {
+    max-width: 520px;
+  }
+}

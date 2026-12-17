@@ -28,7 +28,7 @@ export const env = {
   // API del modelo predictivo de Data Science y su clave (cabecera X-API-Key)
   dsApiUrl: process.env.DS_API_URL ?? "https://hornet-lead-score-dev.onrender.com",
   dsApiKey: process.env.DS_API_KEY ?? "",
-  // Máximo de leads no finalizados que puede tener cada vendedor
+  // Máximo de leads activos (pendiente o contactado) que puede tener cada vendedor
   maxActiveLeads: Number(process.env.MAX_ACTIVE_LEADS ?? 20),
   jwtSecret: process.env.JWT_SECRET ?? "",
   trustProxy: Number(process.env.TRUST_PROXY ?? 0),

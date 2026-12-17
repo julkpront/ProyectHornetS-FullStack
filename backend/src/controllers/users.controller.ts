@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import bcrypt from "bcryptjs";
+import { env } from "../config/env.ts";
 import { createUser, findAll, setActive, type Role } from "../models/users.model.ts";
 
 // Coste del cifrado de contraseñas: cuanto más alto, más lento de romper
@@ -9,7 +10,8 @@ const saltRounds = 12;
 export async function listUsers(req: Request, res: Response, next: NextFunction) {
   try {
     const users = await findAll();
-    res.json({ users });
+    // maxActiveLeads: para que la pantalla muestre "Leads activos: 7 / 20"
+    res.json({ users, maxActiveLeads: env.maxActiveLeads });
   } catch (error) {
     next(error);
   }

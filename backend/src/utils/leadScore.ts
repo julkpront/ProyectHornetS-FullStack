@@ -115,7 +115,17 @@ export interface Product {
   estimated: boolean;
 }
 
-// Productos de Hornet con su puntuación (columnas y_*) y el motivo, de más a menos recomendado
+// Motivo del producto DMARC según la política detectada (en tono de posibilidad, no de certeza)
+function dmarcReason(policy: string): string {
+  if (policy === "ausente") return "No parece tener una política DMARC configurada";
+  if (policy === "none") return "Su política DMARC parece no bloquear suplantaciones";
+  if (policy === "quarantine") return "Su política DMARC parece proteger solo en parte";
+  if (policy === "reject") return "Su política DMARC parece ya completa";
+  return "No se ha podido leer su política DMARC";
+}
+
+// Productos de Hornet con su puntuación (columnas y_*) y el motivo, de más a menos recomendado.
+// Los motivos son orientativos: se redactan como posibilidades, nunca como afirmaciones.
 export function buildProducts(row: CompanyModelRow): Product[] {
   const products: Array<Product | null> = [
     row.y_email_security === null
@@ -125,8 +135,10 @@ export function buildProducts(row: CompanyModelRow): Product[] {
           score: Math.round(row.y_email_security),
           reason:
             row.proveedor_seguridad_detectado === "Ninguno"
-              ? "Sin protección de correo detectada"
-              : `Su correo lo protege: ${row.proveedor_seguridad_detectado}`,
+              ? "No se ha detectado protección en su correo"
+              : row.proveedor_seguridad_detectado === "Desconocido"
+                ? "Su correo parece protegido por un proveedor no identificado"
+                : `Su correo parece protegido por ${row.proveedor_seguridad_detectado}`,
           estimated: false,
         },
     row.y_dmarc === null
@@ -134,7 +146,7 @@ export function buildProducts(row: CompanyModelRow): Product[] {
       : {
           name: "DMARC Manager",
           score: Math.round(row.y_dmarc),
-          reason: `Política DMARC: ${row.dmarc_policy}`,
+          reason: dmarcReason(row.dmarc_policy),
           estimated: false,
         },
     row.y_awareness === null
@@ -142,7 +154,9 @@ export function buildProducts(row: CompanyModelRow): Product[] {
       : {
           name: "Security Awareness",
           score: Math.round(row.y_awareness),
-          reason: row.formacion_ciber ? "Parece que ya forma a su plantilla" : "Puede no formar a su plantilla",
+          reason: row.formacion_ciber
+            ? "Es posible que ya forme a su plantilla"
+            : "Es posible que no forme a su plantilla en ciberseguridad",
           estimated: true,
         },
     row.y_backup === null
@@ -150,7 +164,9 @@ export function buildProducts(row: CompanyModelRow): Product[] {
       : {
           name: "365 Total Backup",
           score: Math.round(row.y_backup),
-          reason: row.tiene_backup ? "Parece que ya hace copias" : "Puede no hacer copias de seguridad",
+          reason: row.tiene_backup
+            ? "Es posible que ya haga copias de seguridad"
+            : "Es posible que no haga copias de seguridad",
           estimated: true,
         },
   ];

@@ -1,8 +1,7 @@
 import { pool } from "../config/database.ts";
+import type { LeadStatus } from "../utils/leadStatus.ts";
 
 // Tabla leads de NUESTRA base de datos: qué empresa (dominio) es de qué vendedor.
-
-export type LeadStatus = "pendiente" | "contactado" | "finalizado";
 
 export interface Lead {
   id: number;
@@ -13,7 +12,7 @@ export interface Lead {
   status: LeadStatus;
 }
 
-// Columnas que devuelven todas las consultas (con el email del dueño)
+// Columnas que devuelven todas las consultas (con el email del responsable)
 const leadColumns = `l.id, l.domain, l.user_id AS "userId", u.email AS "ownerEmail", l.score, l.status`;
 
 // Un lead por su dominio (o undefined si nadie lo tiene)
@@ -62,13 +61,13 @@ export async function findAllLeads(): Promise<Lead[]> {
   }
 }
 
-// Cuántos leads NO finalizados tiene un vendedor (para el límite)
+// Cuántos leads ACTIVOS (pendiente o contactado) tiene un vendedor (para el límite)
 export async function countActiveLeads(userId: number): Promise<number> {
   try {
     const result = await pool.query<{ total: number }>(
       `SELECT COUNT(*)::int AS total
        FROM leads
-       WHERE user_id = $1 AND status <> 'finalizado'`,
+       WHERE user_id = $1 AND status IN ('pendiente', 'contactado')`,
       [userId],
     );
     return result.rows[0]?.total ?? 0;
@@ -110,15 +109,15 @@ export async function setLeadStatus(id: number, status: LeadStatus): Promise<Lea
   }
 }
 
-// Asigna un lead FINALIZADO a otro vendedor, con su puntuación nueva.
-// El "AND status = 'finalizado'" hace dos cosas: nunca se quita un lead activo,
+// Asigna un lead CERRADO (vendido o descartado) a otro vendedor, con su puntuación nueva.
+// El "AND status IN ('vendido', 'descartado')" hace dos cosas: nunca se quita un lead activo,
 // y si dos vendedores lo piden a la vez, solo el primero lo consigue.
 export async function claimLead(id: number, userId: number, score: number | null): Promise<Lead | undefined> {
   try {
     const result = await pool.query(
       `UPDATE leads
        SET user_id = $1, score = $2, status = 'pendiente'
-       WHERE id = $3 AND status = 'finalizado'`,
+       WHERE id = $3 AND status IN ('vendido', 'descartado')`,
       [userId, score, id],
     );
     if (result.rowCount === 0) return undefined;

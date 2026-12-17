@@ -10,23 +10,23 @@ import {
   findLeadByDomain,
   findLeadById,
   setLeadStatus,
-  type LeadStatus,
 } from "../models/leads.model.ts";
 import { scoreCompany } from "../models/prediction.model.ts";
 import type { CompanyFilters } from "../utils/companyFilters.ts";
+import { isClosed, type LeadStatus } from "../utils/leadStatus.ts";
 import { normalizeDomain } from "../utils/ssrfGuard.ts";
 
 // Leads que se ven en cada página de la lista
 const pageSize = 20;
 
 const limitMessage = () =>
-  `Has llegado al máximo de ${env.maxActiveLeads} leads activos. Finaliza alguno para poder guardar más.`;
+  `Has llegado al máximo de ${env.maxActiveLeads} leads activos. Cierra alguno (vendido o descartado) para poder guardar más.`;
 
 // POST /api/leads → guarda una empresa como lead del vendedor que ha iniciado sesión
 export async function addLead(req: Request, res: Response, next: NextFunction) {
   try {
     const domain = normalizeDomain(String(req.body.domain));
-    // El dueño sale de la sesión, nunca del body: nadie puede guardar leads a nombre de otro
+    // El responsable sale de la sesión, nunca del body: nadie puede guardar leads a nombre de otro
     const userId = req.user!.id;
 
     // ¿Ya lo tiene alguien?
@@ -35,10 +35,10 @@ export async function addLead(req: Request, res: Response, next: NextFunction) {
       if (existing.userId === userId) {
         return res.status(409).json({ message: "Esta empresa ya está en tus leads." });
       }
-      if (existing.status === "finalizado") {
-        return res
-          .status(409)
-          .json({ message: `Este lead lo finalizó ${existing.ownerEmail}. Puedes asignártelo desde el análisis.` });
+      if (isClosed(existing.status)) {
+        return res.status(409).json({
+          message: `${existing.ownerEmail} cerró este lead (${existing.status}). Puedes asignártelo desde el análisis.`,
+        });
       }
       return res.status(409).json({ message: `Este lead pertenece a ${existing.ownerEmail}.` });
     }
@@ -75,7 +75,7 @@ export async function listLeads(req: Request, res: Response, next: NextFunction)
     };
     const page = params.page ?? 1;
 
-    // 1) Nuestra base de datos: los leads y su dueño
+    // 1) Nuestra base de datos: los leads y su responsable
     let leads = await findAllLeads();
     if (params.mine) {
       leads = leads.filter((lead) => lead.userId === userId);
@@ -133,7 +133,7 @@ export async function listLeads(req: Request, res: Response, next: NextFunction)
   }
 }
 
-// PATCH /api/leads/:id/status → cambia el estado (solo el dueño o un admin)
+// PATCH /api/leads/:id/status → cambia el estado (solo el responsable o un admin)
 export async function updateLeadStatus(req: Request, res: Response, next: NextFunction) {
   try {
     const id = Number(req.params.id);
@@ -145,11 +145,11 @@ export async function updateLeadStatus(req: Request, res: Response, next: NextFu
       return res.status(404).json({ message: "Lead no encontrado." });
     }
     if (lead.userId !== user.id && user.role !== "admin") {
-      return res.status(403).json({ message: "Solo el dueño del lead puede cambiar su estado." });
+      return res.status(403).json({ message: "Solo el responsable del lead puede cambiar su estado." });
     }
 
-    // Reactivar un lead finalizado vuelve a ocupar un hueco: hay que respetar el límite
-    if (lead.status === "finalizado" && status !== "finalizado") {
+    // Reabrir un lead cerrado vuelve a ocupar un hueco: hay que respetar el límite
+    if (isClosed(lead.status) && !isClosed(status)) {
       if ((await countActiveLeads(lead.userId)) >= env.maxActiveLeads) {
         return res.status(409).json({ message: limitMessage() });
       }
@@ -162,7 +162,7 @@ export async function updateLeadStatus(req: Request, res: Response, next: NextFu
   }
 }
 
-// POST /api/leads/:id/claim → "Asignármelo": un lead finalizado pasa al vendedor que lo pide
+// POST /api/leads/:id/claim → "Asignármelo": un lead cerrado (vendido o descartado) pasa al vendedor que lo pide
 export async function claimFinishedLead(req: Request, res: Response, next: NextFunction) {
   try {
     const id = Number(req.params.id);
@@ -172,7 +172,7 @@ export async function claimFinishedLead(req: Request, res: Response, next: NextF
     if (!lead) {
       return res.status(404).json({ message: "Lead no encontrado." });
     }
-    if (lead.status !== "finalizado") {
+    if (!isClosed(lead.status)) {
       return res.status(409).json({ message: "Este lead sigue activo: no se puede asignar." });
     }
     if ((await countActiveLeads(userId)) >= env.maxActiveLeads) {

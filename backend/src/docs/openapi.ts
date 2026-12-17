@@ -92,7 +92,7 @@ export const openapi = {
     { name: "Autenticación", description: "Entrar, salir y saber quién eres" },
     { name: "Usuarios", description: "Gestión de usuarios (solo administradores)" },
     { name: "Escaneo", description: "Datos y puntuación de una empresa por su dominio" },
-    { name: "Leads", description: "Empresas guardadas por los vendedores (un dueño por empresa)" },
+    { name: "Leads", description: "Empresas guardadas por los vendedores (un responsable por empresa)" },
     { name: "Mapa", description: "Mapa de calor de oportunidades y leads sobre el mapa" },
   ],
   paths: {
@@ -424,7 +424,7 @@ export const openapi = {
         tags: ["Leads"],
         summary: "Guardar una empresa como lead",
         description:
-          "El dueño es el usuario de la sesión. La puntuación la vuelve a pedir el servidor al modelo. " +
+          "El responsable es el usuario de la sesión. La puntuación la vuelve a pedir el servidor al modelo. " +
           "409 si ya es tuya, si es de otro vendedor o si has llegado al máximo de leads activos.",
         security: [{ cookieAuth: [] }],
         requestBody: {
@@ -436,7 +436,7 @@ export const openapi = {
           400: validationResponse,
           401: unauthorizedResponse,
           404: errorResponse("El dominio no está en los datos de Data Science", "No tenemos datos de este dominio."),
-          409: errorResponse("Ya tiene dueño o has llegado al límite", "Este lead pertenece a vendedor2@empresa.test."),
+          409: errorResponse("Ya tiene responsable o has llegado al límite", "Este lead pertenece a vendedor2@empresa.test."),
           429: errorResponse(
             "Más de 30 análisis por minuto del mismo usuario",
             "Has hecho demasiados análisis seguidos. Espera un minuto y vuelve a probar.",
@@ -450,7 +450,7 @@ export const openapi = {
       patch: {
         tags: ["Leads"],
         summary: "Cambiar el estado de un lead",
-        description: "Solo el dueño o un administrador. Finalizado libera un hueco del límite.",
+        description: "Solo el responsable o un administrador. Vendido y descartado cierran el lead y liberan un hueco del límite.",
         security: [{ cookieAuth: [] }],
         parameters: [idParam],
         requestBody: {
@@ -461,9 +461,9 @@ export const openapi = {
           200: leadResponse("Estado cambiado"),
           400: validationResponse,
           401: unauthorizedResponse,
-          403: errorResponse("El lead es de otro vendedor", "Solo el dueño del lead puede cambiar su estado."),
+          403: errorResponse("El lead es de otro vendedor", "Solo el responsable del lead puede cambiar su estado."),
           404: errorResponse("No existe ese lead", "Lead no encontrado."),
-          409: errorResponse("Reactivarlo superaría el límite", "Has llegado al máximo de 20 leads activos. Finaliza alguno para poder guardar más."),
+          409: errorResponse("Reactivarlo superaría el límite", "Has llegado al máximo de 20 leads activos. Cierra alguno (vendido o descartado) para poder guardar más."),
           500: serverErrorResponse,
         },
       },
@@ -471,7 +471,7 @@ export const openapi = {
     "/api/leads/{id}/claim": {
       post: {
         tags: ["Leads"],
-        summary: "Asignarse un lead finalizado",
+        summary: "Asignarse un lead cerrado (vendido o descartado)",
         description: "Pasa a ser tuyo, en estado pendiente y con la puntuación recalculada.",
         security: [{ cookieAuth: [] }],
         parameters: [idParam],
@@ -494,13 +494,17 @@ export const openapi = {
       get: {
         tags: ["Mapa"],
         summary: "Mapa de calor",
-        description: "Cuántas empresas cumplen los filtros en cada zona de medio grado.",
+        description: "Cuántas empresas cumplen los filtros en cada hexágono. hex.size y hex.lonScale sirven para dibujar los hexágonos.",
         security: [{ cookieAuth: [] }],
         parameters: filterParams,
         responses: {
           200: {
             description: "Zonas con su total",
-            content: { "application/json": { example: { zones: [{ lat: 41.5, lon: 2, total: 295 }] } } },
+            content: {
+              "application/json": {
+                example: { zones: [{ key: "5,92", lat: 41.4, lon: 2.04, total: 295 }], hex: { size: 0.3, lonScale: 0.766 } },
+              },
+            },
           },
           400: validationResponse,
           401: unauthorizedResponse,
@@ -518,7 +522,9 @@ export const openapi = {
             description: "Puntos con coordenadas",
             content: {
               "application/json": {
-                example: { leads: [{ domain: "gruporivas.es", lat: 38.64, lon: -0.87, mine: true, status: "pendiente" }] },
+                example: {
+                  leads: [{ domain: "gruporivas.es", lat: 38.64, lon: -0.87, mine: true, status: "pendiente", zone: "1,86" }],
+                },
               },
             },
           },
@@ -574,7 +580,7 @@ export const openapi = {
           userId: { type: "integer", example: 2 },
           ownerEmail: { type: "string", example: "vendedor@empresa.test" },
           score: { type: "integer", nullable: true, example: 47 },
-          status: { type: "string", enum: ["pendiente", "contactado", "finalizado"] },
+          status: { type: "string", enum: ["pendiente", "contactado", "vendido", "descartado"] },
           mine: { type: "boolean" },
         },
       },

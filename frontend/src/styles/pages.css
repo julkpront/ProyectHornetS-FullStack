@@ -116,6 +116,14 @@
   gap: 12px;
 }
 
+.users-list__info {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+  min-width: 0;
+  max-width: 420px;
+}
+
 .users-list__email {
   margin: 0;
   font-weight: 500;
@@ -125,5 +133,106 @@
 .users-list__meta {
   margin: 0;
   font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---------- Ayuda ---------- */
+.help {
+  max-width: 900px;
+}
+
+.help h2 {
+  margin: 24px 0 12px;
+}
+
+/* Los 4 pasos: uno debajo de otro en móvil, en fila en escritorio */
+.help-steps {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.help-steps__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Número del paso dentro de un círculo azul */
+.help-steps__number {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-weight: 600;
+  color: var(--text-on-primary);
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+.help-steps__title {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.help-steps__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .help-steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .help-steps__item {
+    flex-direction: column;
+  }
+}
+
+/* Preguntas frecuentes: se abren y cierran al pulsarlas */
+.help-faq {
+  display: grid;
+  gap: 8px;
+}
+
+.help-faq__item {
+  background: var(--card);
+  border-radius: var(--radius-card);
+}
+
+.help-faq__question {
+  display: flex;
+  gap: 10px;
+  min-height: 48px;
+  align-items: center;
+  padding: 10px 16px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Quita el triángulo por defecto y pone + / − como en el diseño */
+.help-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.help-faq__question::before {
+  width: 1ch;
+  color: var(--primary);
+  content: "+";
+}
+
+.help-faq__item[open] .help-faq__question::before {
+  content: "−";
+}
+
+.help-faq__answer {
+  margin: 0;
+  padding: 0 16px 14px 40px;
   color: var(--muted);
 }

@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import FormField from "../components/FormField.tsx";
+import LeadUsage from "../components/LeadUsage.tsx";
 import Loader from "../components/Loader.tsx";
 import StatusMessage from "../components/StatusMessage.tsx";
 import { useAuth } from "../hooks/useAuth.ts";
 import { usePageTitle } from "../hooks/usePageTitle.ts";
 import { ApiError } from "../services/apiClient.ts";
-import type { Role, User } from "../services/auth.service.ts";
-import { createUser, getUsers, setUserActive } from "../services/users.service.ts";
+import type { Role } from "../services/auth.service.ts";
+import { createUser, getUsers, setUserActive, type AdminUser } from "../services/users.service.ts";
 import { emailPattern, passwordPattern } from "../utils/regex.ts";
 
 // Pantalla de administración: crear vendedores y activar o desactivar usuarios (solo admin)
@@ -14,7 +15,8 @@ export default function UsersPage() {
   usePageTitle("Usuarios");
 
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [maxActiveLeads, setMaxActiveLeads] = useState(20);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -30,7 +32,9 @@ export default function UsersPage() {
   useEffect(() => {
     async function loadUsers() {
       try {
-        setUsers(await getUsers());
+        const data = await getUsers();
+        setUsers(data.users);
+        setMaxActiveLeads(data.maxActiveLeads);
       } catch (error) {
         setLoadError((error as Error).message);
       } finally {
@@ -56,7 +60,7 @@ export default function UsersPage() {
     setSaving(true);
     try {
       const created = await createUser(email.trim(), password, role);
-      setUsers((current) => [created, ...current]);
+      setUsers((current) => [{ ...created, activeLeads: 0 }, ...current]);
       setEmail("");
       setPassword("");
       setRole("sales");
@@ -73,10 +77,11 @@ export default function UsersPage() {
     }
   }
 
-  async function handleToggle(target: User) {
+  async function handleToggle(target: AdminUser) {
     try {
       const updated = await setUserActive(target.id, !target.isActive);
-      setUsers((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      // La respuesta no trae activeLeads: conservamos el que ya teníamos
+      setUsers((current) => current.map((item) => (item.id === updated.id ? { ...item, ...updated } : item)));
     } catch (error) {
       setFormMessage({ type: "error", text: (error as Error).message });
     }
@@ -132,7 +137,7 @@ export default function UsersPage() {
         <ul className="users-list">
           {users.map((item) => (
             <li key={item.id} className="card users-list__item">
-              <div>
+              <div className="users-list__info">
                 <p className="users-list__email">{item.email}</p>
                 <p className="users-list__meta">
                   {item.role === "admin" ? "Administrador" : "Vendedor"} ·{" "}
@@ -140,6 +145,9 @@ export default function UsersPage() {
                     {item.isActive ? "Activo" : "Desactivado"}
                   </span>
                 </p>
+                {item.role === "sales" && (
+                  <LeadUsage active={item.activeLeads ?? 0} max={maxActiveLeads} />
+                )}
               </div>
               {/* Nadie puede desactivarse a sí mismo */}
               {item.id !== currentUser?.id && (

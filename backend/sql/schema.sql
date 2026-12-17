@@ -15,11 +15,12 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- Empresas que los vendedores guardan desde Escanear.
 -- Cada empresa tiene un solo dueño (UNIQUE en domain) y un vendedor puede tener
--- como máximo 20 leads no finalizados (lo comprueba la API con MAX_ACTIVE_LEADS).
+-- como máximo 20 leads activos (pendiente o contactado; lo comprueba la API con MAX_ACTIVE_LEADS).
+-- Vendido y descartado cierran el lead: liberan el hueco y otro vendedor puede asignárselo.
 CREATE TABLE IF NOT EXISTS leads (
   id SERIAL PRIMARY KEY,
   domain VARCHAR(253) NOT NULL UNIQUE CHECK (domain = LOWER(domain)),
   user_id INTEGER NOT NULL REFERENCES users(id),
   score SMALLINT CHECK (score BETWEEN 0 AND 100),
-  status VARCHAR(12) NOT NULL DEFAULT 'pendiente' CHECK (status IN ('pendiente', 'contactado', 'finalizado'))
+  status VARCHAR(12) NOT NULL DEFAULT 'pendiente' CHECK (status IN ('pendiente', 'contactado', 'vendido', 'descartado'))
 );

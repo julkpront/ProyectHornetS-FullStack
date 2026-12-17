@@ -1,5 +1,6 @@
 import { body, param, query } from "express-validator";
 import { mailProviders, protections, regions, sectors } from "../utils/companyFilters.ts";
+import { leadStatuses } from "../utils/leadStatus.ts";
 
 // En la URL todo llega como texto: "true" / "false" se convierten en booleano
 const toBoolean = (value: string) => value === "true";
@@ -33,9 +34,5 @@ export const validateLeadId = [param("id", "El identificador no es válido.").is
 
 // PATCH /api/leads/:id/status
 export const validateStatus = [
-  body("status", "El estado debe ser pendiente, contactado o finalizado.").isIn([
-    "pendiente",
-    "contactado",
-    "finalizado",
-  ]),
+  body("status", "El estado debe ser pendiente, contactado, vendido o descartado.").isIn(leadStatuses),
 ];

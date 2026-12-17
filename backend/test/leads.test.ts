@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import request from "supertest";
+import { isClosed } from "../src/utils/leadStatus.ts";
+import { binByHex, hexCenter, hexKey } from "../src/utils/hexGrid.ts";
 import { buildModelInput, hasUnknownDns, toScore, type CompanyModelRow } from "../src/utils/leadScore.ts";
 import { app } from "./setup.ts";
 
@@ -101,6 +103,41 @@ test("una empresa con el DNS desconocido no se manda al modelo", () => {
     assert.equal(hasUnknownDns({ ...row, dmarc_policy: "desconocido" }), true);
   } catch (error) {
     console.error("Error en el test del DNS desconocido:", (error as Error).message);
+    throw error;
+  }
+});
+
+test("los puntos cercanos caen en el mismo hexágono y los lejanos en otro", () => {
+  try {
+    const barcelona = hexKey(41.3874, 2.1686);
+    assert.equal(hexKey(41.39, 2.17), barcelona);
+    assert.notEqual(hexKey(40.4168, -3.7038), barcelona);
+
+    // El centro de un hexágono cae dentro de ese mismo hexágono
+    const center = hexCenter(barcelona);
+    assert.equal(hexKey(center.lat, center.lon), barcelona);
+
+    const zones = binByHex([
+      { lat: 41.3874, lon: 2.1686 },
+      { lat: 41.39, lon: 2.17 },
+      { lat: 40.4168, lon: -3.7038 },
+    ]);
+    assert.equal(zones.length, 2);
+    assert.equal(zones[0]?.total, 2);
+  } catch (error) {
+    console.error("Error en el test de los hexágonos:", (error as Error).message);
+    throw error;
+  }
+});
+
+test("vendido y descartado cierran el lead; pendiente y contactado no", () => {
+  try {
+    assert.equal(isClosed("vendido"), true);
+    assert.equal(isClosed("descartado"), true);
+    assert.equal(isClosed("pendiente"), false);
+    assert.equal(isClosed("contactado"), false);
+  } catch (error) {
+    console.error("Error en el test de los estados:", (error as Error).message);
     throw error;
   }
 });

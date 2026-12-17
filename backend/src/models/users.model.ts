@@ -48,7 +48,7 @@ export async function findById(id: number): Promise<PublicUser | undefined> {
   }
 }
 
-// Usuario con cuántos leads no finalizados tiene (pantalla de administración)
+// Usuario con cuántos leads activos (pendiente o contactado) tiene (pantalla de administración)
 export interface UserWithLeads extends PublicUser {
   activeLeads: number;
 }
@@ -59,7 +59,7 @@ export async function findAll(): Promise<UserWithLeads[]> {
   try {
     const result = await pool.query<UserWithLeads>(
       `SELECT u.id, u.email, u.role, u.is_active AS "isActive",
-              (COUNT(l.id) FILTER (WHERE l.status <> 'finalizado'))::int AS "activeLeads"
+              (COUNT(l.id) FILTER (WHERE l.status IN ('pendiente', 'contactado')))::int AS "activeLeads"
        FROM users u
        LEFT JOIN leads l ON l.user_id = u.id
        GROUP BY u.id

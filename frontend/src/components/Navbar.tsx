@@ -1,7 +1,8 @@
 import { NavLink } from "react-router-dom";
+import logo from "../assets/logo-spearhead.png";
 import { useAuth } from "../hooks/useAuth.ts";
 
-// Barra de navegación: arriba la marca y la sesión; las secciones van abajo en móvil
+// Barra de navegación: arriba el logo y la sesión; las secciones van abajo en móvil
 // y a la izquierda en escritorio (ver styles/components.css)
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
@@ -20,7 +21,7 @@ export default function Navbar() {
   return (
     <>
       <header className="topbar">
-        <span className="topbar__brand">Hornet Leads</span>
+        <img className="topbar__logo" src={logo} alt="Spearhead" width={769} height={158} />
         <div className="topbar__session">
           <span className="topbar__email">{user?.email}</span>
           <button type="button" className="btn btn--ghost" onClick={() => void logout()}>

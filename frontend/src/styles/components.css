@@ -9,9 +9,17 @@
   border-bottom: 1px solid var(--card);
 }
 
-.topbar__brand {
-  font-weight: 600;
-  text-transform: uppercase;
+/* Logo en la barra superior: pequeño en móvil, algo mayor en escritorio */
+.topbar__logo {
+  display: block;
+  width: auto;
+  height: 22px;
+}
+
+@media (min-width: 768px) {
+  .topbar__logo {
+    height: 28px;
+  }
 }
 
 .topbar__session {
@@ -260,4 +268,228 @@
 
 .spain-map__canvas .leaflet-control-attribution a {
   color: #003952;
+}
+
+/* ---------- Ventana de confirmación ---------- */
+.confirm {
+  width: min(92vw, 440px);
+  padding: 20px;
+  color: var(--text);
+  background: linear-gradient(0deg, #082d3f 0%, #094462 100%);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.confirm::backdrop {
+  background: rgb(9 22 33 / 75%);
+}
+
+.confirm__title {
+  margin-bottom: 8px;
+}
+
+.confirm__body p {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.confirm__body strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.confirm__actions .btn--ghost {
+  min-height: 44px;
+}
+
+/* ---------- Etiquetas pequeñas (estado, responsable) ---------- */
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+}
+
+.chip--mine {
+  color: var(--text-on-primary);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chip--pendiente {
+  color: var(--muted);
+}
+
+.chip--contactado {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.chip--vendido {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chip--descartado {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ---------- Barra de uso del límite de leads ---------- */
+.usage {
+  display: grid;
+  gap: 4px;
+}
+
+.usage__text {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.usage__bar {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: 999px;
+}
+
+.usage__fill {
+  height: 100%;
+  background: var(--primary);
+}
+
+.usage--warn .usage__fill {
+  background: var(--accent);
+}
+
+.usage--full .usage__fill {
+  background: var(--danger);
+}
+
+/* ---------- Texto solo para lectores de pantalla ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Selector de dos opciones (Todos / Mis leads) ---------- */
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-button);
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.segmented button[aria-pressed="true"] {
+  color: var(--text-on-primary);
+  background: var(--primary);
+}
+
+/* ---------- Panel de filtros ----------
+   Móvil: hoja que sube desde abajo, encima del menú. Escritorio: tarjeta normal. */
+.filters__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(9 22 33 / 70%);
+}
+
+.filters {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1001;
+  max-height: 85dvh;
+  overflow-y: auto;
+  border-color: var(--primary);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.filters__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.filters__head h2 {
+  margin: 0;
+}
+
+.filters__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.filters__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.filters__actions .btn--ghost {
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  .filters__backdrop {
+    display: none;
+  }
+
+  .filters {
+    position: static;
+    z-index: auto;
+    max-height: none;
+    margin-bottom: 16px;
+    border-radius: var(--radius-card);
+  }
+
+  .filters__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    column-gap: 16px;
+    align-items: end;
+  }
 }

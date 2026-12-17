@@ -1,32 +1,22 @@
-# SDD de hornet-app
+# SDD de Spearhead
 
 SDD (Spec Driven Development): antes de programar algo, se escribe qué se va a hacer.
-Esta carpeta es la fuente de verdad del proyecto para el equipo Full Stack y para Claude.
+Esta carpeta describe **lo que la app hace hoy** y las reglas para cambiarla. Es la fuente de verdad del equipo Full Stack.
 
 ```
 sdd/
-├── README.md              Este archivo
-├── rules/                 REGLAS: se cumplen siempre
-│   ├── proyecto.md        Stack, estructura de carpetas y convenciones
-│   └── seguridad.md       Lo que exige la guía de Ciberseguridad
-└── specs/                 ESPECIFICACIONES: qué se construye
-    ├── proyecto.md        Qué es la app, pantallas, endpoints y tablas
-    ├── decisiones.md      Lo decidido y lo pendiente con Data y Ciber
-    ├── tests.md           Qué comprueba cada test y por qué
-    └── features/          Una spec corta por funcionalidad
-        ├── _plantilla.md
-        ├── 001-login.md
-        ├── 002-usuarios.md
-        ├── 003-mapa.md
-        └── 004-ssrf-guard.md
+├── README.md           Este archivo: cómo se trabaja
+├── reglas.md           Stack, estructura, convenciones y seguridad (se cumplen siempre)
+├── especificacion.md   Qué hace la app: pantallas, endpoints, tablas y reglas de negocio
+├── decisiones.md       Qué se decidió y por qué
+└── tests.md            Qué comprueba cada test
 ```
 
 ## Cómo se trabaja
+1. **Spec:** añadir o cambiar en `especificacion.md` lo que se va a hacer (pantalla, endpoint, regla).
+2. **Plan:** qué archivos se tocan. Se comenta con el equipo antes de escribir código.
+3. **Código:** en una rama `feature/...`, siguiendo `reglas.md`.
+4. **Comprobar:** `npm run typecheck` y `npm test` en `backend/`; `npm run typecheck` y `npm run build` en `frontend/`; probar en el navegador en escritorio y móvil.
+5. **Actualizar:** si se decidió algo nuevo, se apunta en `decisiones.md`. Pull Request a `develop`.
 
-1. **Spec:** copiar `specs/features/_plantilla.md` como `NNN-nombre.md` y rellenarla.
-2. **Plan:** qué archivos se tocan y por qué. Se aprueba antes de escribir código.
-3. **Código:** con comentarios cortos en lo importante.
-4. **Comprobar:** `npm run typecheck` y `npm test` en el backend; probar en el navegador.
-5. **Actualizar:** si algo cambia, se actualiza la spec o `decisiones.md`.
-
-`[POR CONFIRMAR]` = pendiente de acordar con Data, Ciberseguridad o el cliente. No se programa como si estuviera decidido.
+Si el código y esta carpeta se contradicen, se arregla uno de los dos en la misma Pull Request.

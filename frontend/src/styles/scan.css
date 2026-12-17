@@ -1,0 +1,293 @@
+.scan {
+  max-width: 64rem;
+  overflow-wrap: anywhere;
+}
+
+.scan h1 {
+  margin-bottom: 12px;
+}
+
+.scan-steps {
+  display: flex;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.scan-steps li,
+.scan-steps__number {
+  display: none;
+}
+
+.scan-steps [aria-current] {
+  display: block;
+  color: var(--accent);
+}
+
+.scan-form {
+  max-width: 36rem;
+}
+
+.scan-form input {
+  min-width: 0;
+  border-color: var(--muted);
+}
+
+.scan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scan-actions .btn {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.scan-actions .btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.scan a:not(.btn) {
+  color: var(--text);
+}
+
+/* La ficha precede al DNS en móvil. */
+.scan-review {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.scan-review dl {
+  margin: 0;
+}
+
+.scan-review dt {
+  font-size: 0.875rem;
+}
+
+.scan-review dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.scan-review dd + dt {
+  margin-top: 8px;
+}
+
+.scan-dns {
+  display: grid;
+  grid-template-columns: 1fr fit-content(45%);
+  align-items: center;
+  gap: 16px 8px;
+}
+
+.scan-dns dd + dt {
+  margin: 0;
+}
+
+.scan-dns dd {
+  justify-self: end;
+  padding: 2px 8px;
+  background: var(--surface);
+  border-radius: var(--radius-button);
+  font-size: 0.875rem;
+}
+
+.scan-dns .detected {
+  background: var(--accent);
+  color: var(--bg-deep);
+}
+
+.scan-dns .no-policy {
+  background: var(--danger);
+  color: var(--bg-deep);
+}
+
+/* Puntuación comercial y recomendaciones en escala de 0 a 100. */
+.scan-score h2 {
+  margin-bottom: 6px;
+}
+
+.scan-score p,
+.scan-owner p {
+  margin: 4px 0 0;
+  font-size: 0.925rem;
+}
+
+.scan-score strong,
+.scan-products strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.scan-score__value {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.scan-score__value strong {
+  font-size: 2.75rem;
+  line-height: 1;
+}
+
+.scan-score meter {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+}
+
+.scan meter::-webkit-meter-bar {
+  background: var(--surface);
+  border: none;
+}
+
+.scan meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+
+.scan-products meter {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-button);
+}
+
+.scan-products meter::-moz-meter-bar {
+  background: var(--accent);
+}
+
+.scan-products {
+  margin: 20px 0;
+}
+
+.scan-products h2 {
+  margin-bottom: 8px;
+}
+
+.scan-products ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.scan-products li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 8px 14px;
+  background: var(--card);
+  border-radius: var(--radius-button);
+}
+
+.scan-products strong {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  font-size: 1.3rem;
+}
+
+.scan-products span {
+  font-size: 0.875rem;
+}
+
+.scan-owner {
+  background: var(--surface);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-button);
+}
+
+@media (min-width: 768px) {
+  .scan-products li {
+    grid-template-columns: minmax(0, 1fr) 36% 4ch;
+    align-items: center;
+  }
+
+  .scan-products meter {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .scan-products strong {
+    grid-column: 3;
+    text-align: right;
+  }
+
+  .scan-steps li,
+  .scan-steps [aria-current] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scan-steps li + li::before {
+    content: "";
+    width: 44px;
+    height: 1px;
+    background: var(--card);
+    margin-left: 8px;
+  }
+
+  .scan-steps__mobile {
+    display: none;
+  }
+
+  .scan-steps__number {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .scan-steps [aria-current] .scan-steps__number {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-deep);
+  }
+
+  .scan-steps li:has(~ [aria-current]) .scan-steps__number {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--bg-deep);
+  }
+
+  .scan-actions {
+    flex-direction: row;
+  }
+
+  .scan-actions .btn {
+    min-width: 11rem;
+  }
+
+  .scan-review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scan-review .card:last-child {
+    order: -1;
+  }
+
+  .scan-owner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .scan-owner p:last-child {
+    flex-shrink: 0;
+  }
+}
